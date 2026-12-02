@@ -10,7 +10,7 @@
                 <div class="d-flex align-items-center h-custom-2 px-5 ms-xl-4 mt-5 pt-5 pt-xl-0 mt-xl-n5">
                     <form action="{{route('validar')}}" method="post" style="width: 23rem;">
                         @csrf
-                        <img src="{{ asset('assets/img/logo_ime.png'); }}" height='70' class="mb-5" />
+                        <center><img src="{{ asset('assets/img/logo_ime.png'); }}" height='150' class="mb-5 txt-center" /> </center>
                         <h3 class="fw-normal mb-3 pb-3 mt-2" style="letter-spacing: 1px;">Iniciar Sesión</h3>
                         <div data-mdb-input-init class="form-outline mb-4">
                             <label class="form-label" for="email">Correo</label>
@@ -20,10 +20,16 @@
                             <label class="form-label" for="password">Contraseña</label>
                             <input type="password" id="password" name="password" class="form-control form-control-md" />
                         </div>
-                        <div class="pt-1 mb-4">
-                            <button data-mdb-button-init data-mdb-ripple-init class="btn btn-info btn-lg btn-block" type="submit">Entrar</button>
+                        <div class="form-check mb-4">
+                            <div class="row">
+                                <div class="col-6">
+                                    <button data-mdb-button-init data-mdb-ripple-init class="btn btn-info btn-lg btn-block" type="submit">Entrar</button>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <a href="{{ route('password.request') }}" class="small">¿Recuperar contraseña?</a>
+                                </div>
+                            </div>
                         </div>
-                        <!--<p class="small mb-5 pb-lg-2"><a class="text-muted" href="#!">Recuperar contraseña?</a></p>-->
                     </form>
                 </div>
             </div>

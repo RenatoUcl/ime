@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Auth\Events\PasswordReset;
 
 class AuthController extends Controller
 {
@@ -83,16 +86,16 @@ class AuthController extends Controller
             ->sortBy('id_encuesta')
             ->values();
 
-        $porEncuesta = DB::table('ime_unificada.encuestas as e')
-            ->leftJoin('ime_unificada.encuestas_usuarios as eu', 'eu.id_encuesta', '=', 'e.id')
-            ->select('e.id', 'e.nombre')
-            ->selectRaw('COUNT(DISTINCT eu.id_usuario) as total_asignados')
-            ->selectRaw('COUNT(DISTINCT CASE WHEN eu.completado = 1 THEN eu.id_usuario END) as respondieron')
-            ->selectRaw('COUNT(DISTINCT CASE WHEN eu.completado = 0 THEN eu.id_usuario END) as pendientes')
-            ->where('e.estado', 1)
-            ->groupBy('e.id', 'e.nombre')
-            ->orderBy('e.id')
-            ->get();
+            $porEncuesta = DB::table('encuestas as e')
+                ->leftJoin('encuestas_usuarios as eu', 'eu.id_encuesta', '=', 'e.id')
+                ->select('e.id', 'e.nombre')
+                ->selectRaw('COUNT(DISTINCT eu.id_usuario) as total_asignados')
+                ->selectRaw('COUNT(DISTINCT CASE WHEN eu.completado = 1 THEN eu.id_usuario END) as respondieron')
+                ->selectRaw('COUNT(DISTINCT CASE WHEN eu.completado = 0 THEN eu.id_usuario END) as pendientes')
+                ->where('e.estado', 1)
+                ->groupBy('e.id', 'e.nombre')
+                ->orderBy('e.id')
+                ->get();
 
             $totales = [
                 'total_asignados' => $porEncuesta->sum('total_asignados'),
@@ -101,6 +104,72 @@ class AuthController extends Controller
             ];
 
         return view('home',compact('encuestas', 'porEncuesta', 'totales'));
+    }
+
+    /**
+     * Mostrar formulario para solicitar el enlace de reseteo.
+     */
+    public function showForgotForm()
+    {
+        return view('auth.forgot-password');
+    }
+
+    /**
+     * Enviar el correo con el enlace de reseteo.
+     */
+    public function sendResetLink(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        $status = Password::sendResetLink(
+            $request->only('email')
+        );
+
+        return $status === Password::RESET_LINK_SENT
+            ? back()->with('status', __($status))
+            : back()->withErrors(['email' => __($status)]);
+    }
+
+    /**
+     * Mostrar formulario para escribir la nueva contraseña.
+     */
+    public function showResetForm(Request $request, string $token)
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
+    }
+
+    /**
+     * Procesar el cambio de contraseña.
+     */
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token'    => 'required',
+            'email'    => 'required|email',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                ])->setRememberToken(Str::random(60));
+
+                $user->save();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        return $status === Password::PASSWORD_RESET
+            ? redirect()->route('login')->with('status', __($status))
+            : back()->withErrors(['email' => [__($status)]]);
     }
 
     public function logout(){

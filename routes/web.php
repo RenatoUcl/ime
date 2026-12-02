@@ -38,6 +38,16 @@ Route::middleware("guest")->group(function (){
     Route::post('/validar',[AuthController::class, 'validar'])
         ->name('validar')
         ->middleware('throttle:5,1');
+    // Recuperar contraseña
+    Route::get('/forgot-password', [AuthController::class, 'showForgotForm'])
+        ->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
+        ->name('password.email')
+        ->middleware('throttle:6,1'); // evita spam
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetForm'])
+        ->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+        ->name('password.update');
 });
 
 Route::middleware("auth")->group(function (){
