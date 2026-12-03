@@ -6,6 +6,7 @@ use App\Http\Controllers\RolesController;
 use App\Http\Controllers\PermisoController;
 use App\Http\Controllers\EncuestaController;
 use App\Http\Controllers\CargoController;
+use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\DepartamentoController;
 use App\Http\Controllers\LineasProgramaticasController;
 use App\Http\Controllers\DimensionController;
@@ -357,5 +358,11 @@ Route::middleware("auth")->group(function (){
         'update' => 'terminos-verificacion.update',
         'destroy' => 'terminos-verificacion.destroy',
     ]);
+    
+    // Configuracion de la institucion
+    Route::controller(ConfiguracionController::class)->group(function(){
+        Route::get('/configuracion','index')->name('configuracions.index');
+        Route::put('/configuracion','update')->name('configuracions.update');
+    });
 
 });                                                                                                                                         

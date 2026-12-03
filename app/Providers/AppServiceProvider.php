@@ -99,5 +99,40 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CabeceraAlternativa::class, CabeceraAlternativaPolicy::class);
         Gate::policy(CabeceraPregunta::class, CabeceraPreguntaPolicy::class);
         Gate::policy(CabeceraRespuesta::class, CabeceraRespuestaPolicy::class);
+
+        if (Schema::hasTable('configuracion')) {
+            $configuracion = Configuracion::first();
+            if ($configuracion) {
+                // Configuración del título de la aplicación
+                config(['adminlte.title' => $configuracion->institucion]);
+                // Configuración del logo
+                if (!empty($configuracion->logo_principal)) {
+                    config([
+                        'adminlte.logo_img' => \Illuminate\Support\Facades\URL::to('storage/' . $configuracion->logo_principal),
+                        'adminlte.logo_img_xl' => \Illuminate\Support\Facades\URL::to('storage/' . $configuracion->logo_principal),
+                    ]);
+                } 
+                else {
+                    config([
+                        'adminlte.logo_img' => asset('assets/img/logo_ime.png'),
+                        'adminlte.logo_img_xl' => asset('assets/img/logo_ime.png'),
+                    ]);
+                }
+                // Configuración de los colores
+                config([
+                    'adminlte.color_1' => $configuracion->color_1,
+                    'adminlte.color_2' => $configuracion->color_2,
+                    'adminlte.color_3' => $configuracion->color_3,
+                    'adminlte.color_4' => $configuracion->color_4,
+                    'adminlte.color_5' => $configuracion->color_5,
+                    'adminlte.color_6' => $configuracion->color_6,
+                    'adminlte.color_7' => $configuracion->color_7,
+                    'adminlte.color_8' => $configuracion->color_8,
+                    'adminlte.color_9' => $configuracion->color_9,
+                    'adminlte.color_10' => $configuracion->color_10,
+                ]);
+
+            }
+        }
     }
 }

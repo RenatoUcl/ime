@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'title' => '',
+    'title' => config('adminlte.title', 'IME'),
     'title_prefix' => 'IME | ',
     'title_postfix' => '',
 
@@ -38,10 +38,12 @@ return [
     */
 
     'logo' => 'IME',
-    'logo_img' => 'assets/img/logo_ime.png',
-    'logo_img_class' => 'elevation-3',
-    'logo_img_xl' => 'assets/img/logo_ime.png',
-    'logo_img_xl_class' => 'brand-image-xl',
+    // Obtiene el valor de 'logo_img' desde la configuración de la base de datos, si no está disponible, usa el valor por defecto
+    'logo_img' => config('adminlte.logo_img'),
+    'logo_img_class' => 'brand-image elevatrion-3',
+    // Obtiene el valor de 'logo_img_xl' desde la configuración de la base de datos, si no está disponible, usa el valor por defecto
+    'logo_img_xl' => config('adminlte.logo_img_xl'),
+    'logo_img_xl_class' => '',
     'logo_img_alt' => 'IME',
 
     /*
@@ -88,17 +90,15 @@ return [
     'usermenu_enabled' => true,
     'usermenu_header' => true,
     'usermenu_header_class' => 'bg-white',
-    'usermenu_image' => true, // 👈 Cambiado a true para que muestre la imagen/avatar
-    'usermenu_desc' => true,  // 👈 Cambiado a true para que muestre la descripción (email)
+    'usermenu_image' => true,
+    'usermenu_desc' => true,
     'usermenu_profile_url' => false,
-
-    // 👇 AGREGADO: Menú desplegable con el botón de cerrar sesión
     'usermenu' => [
         'container' => 'ul',
         'menu' => [
             [
                 'text' => 'Mi Perfil',
-                'url'  => 'perfil', // Cambia esto si tienes otra ruta
+                'url'  => 'perfil',
                 'icon' => 'fas fa-fw fa-user',
             ],
             [
@@ -107,7 +107,7 @@ return [
             [
                 'text' => 'Cerrar Sesión',
                 'url'  => 'logout',
-                'method' => 'post', // 👈 Importante para tu AuthController
+                'method' => 'post',
                 'icon' => 'fas fa-fw fa-sign-out-alt',
                 'classes' => 'text-danger',
             ],
@@ -147,8 +147,8 @@ return [
     */
 
     'classes_body' => '',
-    'classes_brand' => '',
-    'classes_brand_text' => '',
+    'classes_brand' => 'justify-content-center',
+    'classes_brand_text' => 'd-none',
     'classes_content_wrapper' => '',
     'classes_content_header' => '',
     'classes_content' => '',
@@ -227,8 +227,6 @@ return [
             'text' => 'search',
             'topnav_right' => true,
         ],
-        // 👈 ELIMINADO EL FULLSCREEN-WIDGET QUE SALÍA COMO CUADRO ROTO
-
         // Sidebar items:
         [
             'text' => 'Inicio',
@@ -269,6 +267,11 @@ return [
             'text' => 'Administracion',
             'icon' => 'fas fa-cog',
             'submenu' => [
+                [
+                    'text' => ' Configuracion de la Institucion',
+                    'shift' => 'ml-3',
+                    'route' => 'configuracions.index',
+                ],
                 [
                     'text' => 'Lineas Programaticas',
                     'shift' => 'ml-3',
@@ -455,6 +458,45 @@ return [
                     'type' => 'css',
                     'asset' => false,
                     'location' => 'data:text/css;base64,LnVzZXItaW1hZ2UsIC51c2VyLW1lbnUgaW1nLCAubmF2YmFyLW5hdiAudXNlci1tZW51ID4gYSA+IGltZyB7IGJvcmRlcjogbm9uZSAhaW1wb3J0YW50OyBib3gtc2hhZG93OiBub25lICFpbXBvcnRhbnQ7IHBhZGRpbmc6IDA7IH0=',
+                ],
+            ],
+        ],
+        'CustomStyles' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'css',
+                    'asset' => true, 
+                    'location' => 'assets/css/styles.css', 
+                ],
+            ],
+        ],
+        'DynamicColors' => [
+            'active' => true,
+            'files' => [
+                [
+                    'type' => 'css',
+                    'asset' => false,
+                    'location' => 'data:text/css;base64,' . base64_encode('
+                        :root {
+                            /* 1. Tus variables personalizadas (por si las usas en gráficos) */
+                            --color-1: ' . (config('adminlte.color_1') ?? '#007bff') . ';
+                            --color-2: ' . (config('adminlte.color_2') ?? '#6c757d') . ';
+                            --color-3: ' . (config('adminlte.color_3') ?? '#28a745') . ';
+                            --color-4: ' . (config('adminlte.color_4') ?? '#dc3545') . ';
+                            --color-5: ' . (config('adminlte.color_5') ?? '#ffc107') . ';
+
+                            /* 2. Sobreescribimos los colores base de Bootstrap y AdminLTE */
+                            --bs-primary: ' . (config('adminlte.color_1') ?? '#007bff') . ';
+                            --bs-secondary: ' . (config('adminlte.color_2') ?? '#6c757d') . ';
+                            --bs-success: ' . (config('adminlte.color_3') ?? '#28a745') . ';
+                            --bs-danger: ' . (config('adminlte.color_4') ?? '#dc3545') . ';
+                            --bs-warning: ' . (config('adminlte.color_5') ?? '#ffc107') . ';
+                            
+                            /* AdminLTE usa su propia variable para el menú */
+                            --primary: ' . (config('adminlte.color_1') ?? '#007bff') . '; 
+                        }
+                    '),
                 ],
             ],
         ],
